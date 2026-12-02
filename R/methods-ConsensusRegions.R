@@ -148,7 +148,7 @@ methods::setMethod("show", "ConsensusRegions", function(object) {
         cat("  combination     :", settings$combinationMethod, "\n")
         combinedCut <- settings$combinedThresholdNegLog10
         if (is.null(combinedCut)) {
-            ## objects built before 0.99.4 stored only the p-value
+            ## objects built by older versions stored only the p-value
             combinedCut <- -log10(settings$combinedThreshold)
         }
         cat(

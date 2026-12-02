@@ -472,9 +472,15 @@ version 0.99.2:
 
 ```{r calibrationAccessors}
 calibrationThreshold(calibration)
+calibrationThresholdNegLog10(calibration)
 calibrationAchievedFDR(calibration)
 head(calibrationCurve(calibration), 3)
 ```
+
+With deeply sequenced data the calibrated cut can go beyond -log10 p =
+308, past the smallest number R can store, and `calibrationThreshold()`
+then returns 0. The value on the -log10 scale is always exact, and it is
+the one `buildConsensus()` applies.
 
 ```{r plotCalibration}
 plotCalibration(calibration)

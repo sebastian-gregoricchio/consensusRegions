@@ -1,4 +1,4 @@
-# consensusRegions 0.99.4
+# consensusRegions 1.1.1
 
 ## Bug fixes
 
