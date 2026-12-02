@@ -16,9 +16,12 @@ slots so that code written against it keeps working.
 \section{Slots}{
 
 \describe{
-\item{\code{threshold}}{The combined p-value threshold.}
+\item{\code{threshold}}{The combined p-value threshold. It is 0 when the
+threshold lies below the smallest number R can hold (about 1e-308),
+which happens with deeply sequenced data.}
 
-\item{\code{thresholdNegLog10}}{The same threshold on the -log10 scale.}
+\item{\code{thresholdNegLog10}}{The same threshold on the -log10 scale. This
+value is always exact, and it is the one [buildConsensus()] applies.}
 
 \item{\code{achievedFDR}}{The empirical FDR reached at that threshold.}
 

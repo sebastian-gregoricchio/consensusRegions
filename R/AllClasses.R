@@ -12,8 +12,11 @@
 #' Until version 0.99.2 this was a plain list, and `$` still reaches the
 #' slots so that code written against it keeps working.
 #'
-#' @slot threshold The combined p-value threshold.
-#' @slot thresholdNegLog10 The same threshold on the -log10 scale.
+#' @slot threshold The combined p-value threshold. It is 0 when the
+#'   threshold lies below the smallest number R can hold (about 1e-308),
+#'   which happens with deeply sequenced data.
+#' @slot thresholdNegLog10 The same threshold on the -log10 scale. This
+#'   value is always exact, and it is the one [buildConsensus()] applies.
 #' @slot achievedFDR The empirical FDR reached at that threshold.
 #' @slot targetFDR The FDR that was asked for.
 #' @slot fdrCurve A `data.frame` with one row per candidate cut, holding
@@ -75,9 +78,26 @@ methods::setValidity("ThresholdCalibration", function(object) {
     }
 
     if (counts[["threshold"]] == 1 && (is.na(object@threshold) ||
-        object@threshold <= 0 ||
+        object@threshold < 0 ||
         object@threshold > 1)) {
-        problems <- c(problems, "'threshold' must be a p-value in (0, 1]")
+        problems <- c(problems, "'threshold' must be a p-value in [0, 1]")
+    }
+    if (counts[["thresholdNegLog10"]] == 1 &&
+        (!is.finite(object@thresholdNegLog10) ||
+            object@thresholdNegLog10 < 0)) {
+        problems <- c(
+            problems,
+            "'thresholdNegLog10' must be a finite value of at least 0"
+        )
+    }
+    ## 0 is only the p-value scale running out, never a threshold of its own
+    if (all(counts[c("threshold", "thresholdNegLog10")] == 1) &&
+        isTRUE(object@threshold == 0) &&
+        isTRUE(object@thresholdNegLog10 < 300)) {
+        problems <- c(
+            problems,
+            "'threshold' can be 0 only when 'thresholdNegLog10' exceeds 300"
+        )
     }
     if (counts[["targetFDR"]] == 1 && (is.na(object@targetFDR) ||
         object@targetFDR <= 0 ||

@@ -146,7 +146,16 @@ methods::setMethod("show", "ConsensusRegions", function(object) {
         cat("  combination     : weighted presence rule\n")
     } else {
         cat("  combination     :", settings$combinationMethod, "\n")
-        cat("  combined cut    :", settings$combinedThreshold, "\n")
+        combinedCut <- settings$combinedThresholdNegLog10
+        if (is.null(combinedCut)) {
+            ## objects built before 0.99.4 stored only the p-value
+            combinedCut <- -log10(settings$combinedThreshold)
+        }
+        cat(
+            "  combined cut    :",
+            format(settings$combinedThreshold, digits = 3),
+            "( -log10", format(combinedCut, digits = 4), ")\n"
+        )
     }
 
     cat(

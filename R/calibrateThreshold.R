@@ -276,13 +276,18 @@ calibrateThreshold <- function(peakList,
         )
     }
 
-    thresholdP <- 10^(-dplyr::pull(chosen, .data$cut))
+    ## the cut stays on the -log10 scale: with deep data it can pass 308,
+    ## where the p-value itself rounds to 0
+    thresholdNegLog10 <- dplyr::pull(chosen, .data$cut)
 
-    .messageIf(verbose, "Threshold at FDR ", targetFDR, ": ", thresholdP)
+    .messageIf(
+        verbose, "Threshold at FDR ", targetFDR, ": -log10 p = ",
+        signif(thresholdNegLog10, 4)
+    )
 
     methods::new("ThresholdCalibration",
-        threshold = thresholdP,
-        thresholdNegLog10 = dplyr::pull(chosen, .data$cut),
+        threshold = 10^(-thresholdNegLog10),
+        thresholdNegLog10 = thresholdNegLog10,
         achievedFDR = dplyr::pull(chosen, .data$fdr),
         targetFDR = targetFDR,
         fdrCurve = as.data.frame(curve),
@@ -347,7 +352,7 @@ calibrateThreshold <- function(peakList,
         weights = settings$weights,
         combinationMethod = settings$combinationMethod,
         ## nothing is filtered here, the whole distribution is wanted
-        combinedThreshold = 1,
+        combinedCut = 0,
         requiredSupport = settings$minSupport,
         multipleIntersections = settings$multipleIntersections,
         recursive = settings$recursive,

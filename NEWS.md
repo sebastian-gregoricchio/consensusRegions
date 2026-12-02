@@ -1,3 +1,25 @@
+# consensusRegions 0.99.4
+
+## Bug fixes
+
+* `calibrateThreshold()` stopped with "'threshold' must be a p-value in
+  (0, 1]" on deeply sequenced data. Past about 308 on the -log10 scale the
+  calibrated p-value rounds to 0 in double precision, which the validity
+  check refused. The cut now stays on the -log10 scale from
+  `calibrateThreshold()` to `buildConsensus()` and is applied exactly.
+  In that case `calibrationThreshold()` returns 0 and
+  `calibrationThresholdNegLog10()` holds the value.
+* `buildConsensus()` refuses a `combinedThreshold` outside (0, 1]. A value
+  of 0 used to return an empty consensus without a word.
+
+## Changes
+
+* `analysisParameters()` also holds `combinedThresholdNegLog10`, and
+  `show()` prints the combined cut on both scales.
+* The vignette shows `calibrationThresholdNegLog10()` and explains why
+  the threshold can read 0.
+
+
 # consensusRegions 0.99.3
 
 ## New

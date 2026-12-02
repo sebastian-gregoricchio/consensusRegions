@@ -193,6 +193,7 @@ buildConsensus <- function(peakList,
     )
 
     combinedThreshold <- resolved$combinedThreshold
+    combinedCut <- resolved$combinedCut
     requiredSupport <- resolved$requiredSupport
     weights <- resolved$weights
     replicateNames <- resolved$replicateNames
@@ -254,10 +255,11 @@ buildConsensus <- function(peakList,
     ## nothing at all
     if (!presenceOnly && combinationMethod == "rankProduct") {
         reachable <- .rankProductCeiling(retained, requiredSupport)
-        if (-log10(combinedThreshold) > reachable) {
+        if (combinedCut > reachable) {
             stop(
                 "the rank product cannot reach a combined p-value of ",
-                combinedThreshold, " with these peak sets: the smallest ",
+                signif(10^(-combinedCut), 3),
+                " with these peak sets: the smallest ",
                 "attainable is ", signif(10^(-reachable), 3),
                 ", because the statistic is bounded by the number of ",
                 "peaks per replicate. Lower 'combinedThreshold', or let ",
@@ -280,7 +282,7 @@ buildConsensus <- function(peakList,
         overlapTable = overlapTable,
         weights = weights,
         combinationMethod = combinationMethod,
-        combinedThreshold = combinedThreshold,
+        combinedCut = combinedCut,
         requiredSupport = requiredSupport,
         minSupportWeight = minSupportWeight,
         multipleIntersections = multipleIntersections,
@@ -365,6 +367,7 @@ buildConsensus <- function(peakList,
             stringencyThreshold = stringencyThreshold,
             weakThreshold = weakThreshold,
             combinedThreshold = combinedThreshold,
+            combinedThresholdNegLog10 = combinedCut,
             alpha = alpha,
             minSupport = requiredSupport,
             minReplicates = requiredSupport + 1L,
@@ -671,7 +674,8 @@ buildConsensus <- function(peakList,
 #' @param overlapTable Output of `.buildOverlapTable`.
 #' @param weights Named numeric vector.
 #' @param combinationMethod Combination scheme.
-#' @param combinedThreshold Threshold on the combined p-value.
+#' @param combinedCut Threshold on the combined statistic, on the -log10
+#'   scale.
 #' @param requiredSupport Minimum supporting replicates.
 #' @param minSupportWeight Optional extra requirement on summed support
 #'   weight.
@@ -697,7 +701,7 @@ buildConsensus <- function(peakList,
                              overlapTable,
                              weights,
                              combinationMethod,
-                             combinedThreshold,
+                             combinedCut,
                              requiredSupport,
                              minSupportWeight = NULL,
                              multipleIntersections,
@@ -707,7 +711,6 @@ buildConsensus <- function(peakList,
                              verbose) {
     nPeaks <- length(retained)
     metadataColumns <- S4Vectors::mcols(retained)
-    combinedCut <- -log10(combinedThreshold)
 
     ## every peak starts out eligible to support the others
     eligible <- rep(TRUE, nPeaks)
@@ -1248,9 +1251,10 @@ buildConsensus <- function(peakList,
 #' @param weights Named numeric vector of replicate weights, or `NULL`.
 #' @param verbose Report what was resolved.
 #'
-#' @return A list with the `combinedThreshold` to apply, the
-#'   `requiredSupport`, the normalised `weights`, the `replicateNames` and
-#'   the number of replicates.
+#' @return A list with the `combinedThreshold` to apply, the same cut on
+#'   the -log10 scale (`combinedCut`), the `requiredSupport`, the
+#'   normalised `weights`, the `replicateNames` and the number of
+#'   replicates.
 #'
 #' @author Sebastian Gregoricchio
 #'
@@ -1281,14 +1285,24 @@ buildConsensus <- function(peakList,
         if (!methods::is(calibration, "ThresholdCalibration")) {
             stop("'calibration' must be the output of calibrateThreshold()")
         }
+        ## the -log10 value is exact even where the p-value rounds to 0
         combinedThreshold <- calibrationThreshold(calibration)
+        combinedCut <- calibrationThresholdNegLog10(calibration)
         .messageIf(
-            verbose, "Using the calibrated threshold ",
-            signif(combinedThreshold, 3)
+            verbose, "Using the calibrated threshold: -log10 p = ",
+            signif(combinedCut, 4)
         )
-    }
-    if (is.null(combinedThreshold)) {
-        combinedThreshold <- stringencyThreshold
+    } else {
+        if (is.null(combinedThreshold)) {
+            combinedThreshold <- stringencyThreshold
+        }
+        if (!is.numeric(combinedThreshold) ||
+            length(combinedThreshold) != 1 ||
+            is.na(combinedThreshold) ||
+            combinedThreshold <= 0 || combinedThreshold > 1) {
+            stop("'combinedThreshold' must be a single p-value in (0, 1]")
+        }
+        combinedCut <- -log10(combinedThreshold)
     }
 
     nReplicates <- length(peakList)
@@ -1324,6 +1338,7 @@ buildConsensus <- function(peakList,
 
     list(
         combinedThreshold = combinedThreshold,
+        combinedCut = combinedCut,
         requiredSupport = requiredSupport,
         weights = .normaliseWeights(weights[replicateNames]),
         replicateNames = replicateNames,
