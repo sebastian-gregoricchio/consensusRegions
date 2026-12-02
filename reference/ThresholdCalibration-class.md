@@ -12,11 +12,14 @@ slots so that code written against it keeps working.
 
 - `threshold`:
 
-  The combined p-value threshold.
+  The combined p-value threshold. It is 0 when the threshold lies below
+  the smallest number R can hold (about 1e-308), which happens with
+  deeply sequenced data.
 
 - `thresholdNegLog10`:
 
-  The same threshold on the -log10 scale.
+  The same threshold on the -log10 scale. This value is always exact,
+  and it is the one \[buildConsensus()\] applies.
 
 - `achievedFDR`:
 

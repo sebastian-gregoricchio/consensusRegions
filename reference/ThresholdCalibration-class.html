@@ -17,7 +17,7 @@ slots so that code written against it keeps working."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">consensusRegions</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,11 +62,14 @@ slots so that code written against it keeps working.</p>
 
 
 <dl><dt><code>threshold</code></dt>
-<dd><p>The combined p-value threshold.</p></dd>
+<dd><p>The combined p-value threshold. It is 0 when the
+threshold lies below the smallest number R can hold (about 1e-308),
+which happens with deeply sequenced data.</p></dd>
 
 
 <dt><code>thresholdNegLog10</code></dt>
-<dd><p>The same threshold on the -log10 scale.</p></dd>
+<dd><p>The same threshold on the -log10 scale. This
+value is always exact, and it is the one [buildConsensus()] applies.</p></dd>
 
 
 <dt><code>achievedFDR</code></dt>

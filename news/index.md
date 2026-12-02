@@ -1,5 +1,35 @@
 # Changelog
 
+## consensusRegions 1.1.1
+
+### Bug fixes
+
+- [`calibrateThreshold()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/calibrateThreshold.md)
+  stopped with “‘threshold’ must be a p-value in (0, 1\]” on deeply
+  sequenced data. Past about 308 on the -log10 scale the calibrated
+  p-value rounds to 0 in double precision, which the validity check
+  refused. The cut now stays on the -log10 scale from
+  [`calibrateThreshold()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/calibrateThreshold.md)
+  to
+  [`buildConsensus()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/buildConsensus.md)
+  and is applied exactly. In that case
+  [`calibrationThreshold()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/ThresholdCalibration-accessors.md)
+  returns 0 and
+  [`calibrationThresholdNegLog10()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/ThresholdCalibration-accessors.md)
+  holds the value.
+- [`buildConsensus()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/buildConsensus.md)
+  refuses a `combinedThreshold` outside (0, 1\]. A value of 0 used to
+  return an empty consensus without a word.
+
+### Changes
+
+- [`analysisParameters()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/ConsensusRegions-accessors.md)
+  also holds `combinedThresholdNegLog10`, and `show()` prints the
+  combined cut on both scales.
+- The vignette shows
+  [`calibrationThresholdNegLog10()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/ThresholdCalibration-accessors.md)
+  and explains why the threshold can read 0.
+
 ## consensusRegions 0.99.3
 
 ### New

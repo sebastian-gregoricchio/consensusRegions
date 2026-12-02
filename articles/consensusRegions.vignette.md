@@ -227,7 +227,7 @@ result
 >   replicates      : 3 ( rep1, rep2, rep3 )
 >   score type      : log10pvalue 
 >   combination     : stouffer 
->   combined cut    : 1e-08 
+>   combined cut    : 1e-08 ( -log10 8 )
 >   weights         : rep1=1, rep2=1, rep3=1 
 >   consensus       : 292 regions
 >   width (median)  : 786.5 bp
@@ -620,6 +620,8 @@ up to version 0.99.2:
 ``` r
 calibrationThreshold(calibration)
 > [1] 4.242908e-11
+calibrationThresholdNegLog10(calibration)
+> [1] 10.37234
 calibrationAchievedFDR(calibration)
 > [1] 0.03894831
 head(calibrationCurve(calibration), 3)
@@ -628,6 +630,14 @@ head(calibrationCurve(calibration), 3)
 > 2 10.52061      1014     39.36364 0.03882015
 > 3 10.88139      1011     37.54545 0.03713695
 ```
+
+With deeply sequenced data the calibrated cut can go beyond -log10 p =
+308, past the smallest number R can store, and
+[`calibrationThreshold()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/ThresholdCalibration-accessors.md)
+then returns 0. The value on the -log10 scale is always exact, and it is
+the one
+[`buildConsensus()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/buildConsensus.md)
+applies.
 
 ``` r
 
@@ -796,7 +806,7 @@ se <- asSummarizedExperiment(result)
 se
 > class: RangedSummarizedExperiment 
 > dim: 292 3 
-> metadata(18): scoreType combinationMethod ... maxConsensusWidth
+> metadata(19): scoreType combinationMethod ... maxConsensusWidth
 >   presenceOnly
 > assays(2): negLog10P detected
 > rownames: NULL
@@ -927,26 +937,26 @@ rather than blind trust, and the wrapper gives you no chance to take it.
     > [8] base     
     > 
     > other attached packages:
-    > [1] consensusRegions_0.99.3 GenomicRanges_1.64.0    Seqinfo_1.2.0          
-    > [4] IRanges_2.46.0          S4Vectors_0.50.3        BiocGenerics_0.58.1    
-    > [7] generics_0.1.4          BiocStyle_2.40.0       
+    > [1] consensusRegions_1.1.1 GenomicRanges_1.64.0   Seqinfo_1.2.0         
+    > [4] IRanges_2.46.0         S4Vectors_0.50.3       BiocGenerics_0.58.1   
+    > [7] generics_0.1.4         BiocStyle_2.40.0      
     > 
     > loaded via a namespace (and not attached):
     >  [1] SummarizedExperiment_1.42.0 gtable_0.3.6               
-    >  [3] rjson_0.2.23                xfun_0.62                  
+    >  [3] rjson_0.2.23                xfun_0.63                  
     >  [5] bslib_0.12.0                ggplot2_4.0.4              
     >  [7] Biobase_2.72.0              lattice_0.23-1             
     >  [9] vctrs_0.7.3                 tools_4.6.2                
-    > [11] bitops_1.1-0                curl_8.1.0                 
+    > [11] bitops_1.1-0                curl_8.2.0                 
     > [13] parallel_4.6.2              tibble_3.3.1               
     > [15] pkgconfig_2.0.3             Matrix_1.7-6               
     > [17] RColorBrewer_1.1-3          cigarillo_1.2.1            
-    > [19] S7_0.2.2                    desc_1.4.3                 
+    > [19] S7_1.0.0                    desc_1.4.3                 
     > [21] lifecycle_1.0.5             compiler_4.6.2             
     > [23] farver_2.1.2                Rsamtools_2.28.0           
-    > [25] textshaping_1.0.5           Biostrings_2.80.2          
+    > [25] textshaping_1.1.0           Biostrings_2.80.2          
     > [27] codetools_0.2-20            GenomeInfoDb_1.48.0        
-    > [29] htmltools_0.5.9             sass_0.4.10                
+    > [29] htmltools_0.5.9             sass_0.5.0                 
     > [31] RCurl_1.98-1.20             yaml_2.3.12                
     > [33] tidyr_1.3.2                 pkgdown_2.2.1              
     > [35] pillar_1.11.1               crayon_1.5.3               
@@ -970,4 +980,4 @@ rather than blind trust, and the wrapper gives you no chance to take it.
     > [71] glue_1.8.1                  BiocManager_1.30.27        
     > [73] jsonlite_2.0.0              R6_2.6.1                   
     > [75] GenomicAlignments_1.48.0    MatrixGenerics_1.24.0      
-    > [77] systemfonts_1.3.3           fs_2.1.0
+    > [77] systemfonts_1.3.4           fs_2.1.0

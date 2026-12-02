@@ -62,7 +62,7 @@ se <- asSummarizedExperiment(result)
 se
 #> class: RangedSummarizedExperiment 
 #> dim: 292 3 
-#> metadata(18): scoreType combinationMethod ... maxConsensusWidth
+#> metadata(19): scoreType combinationMethod ... maxConsensusWidth
 #>   presenceOnly
 #> assays(2): negLog10P detected
 #> rownames: NULL
