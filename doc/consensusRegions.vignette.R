@@ -134,6 +134,7 @@ calibration
 
 ## ----calibrationAccessors-----------------------------------------------------
 calibrationThreshold(calibration)
+calibrationThresholdNegLog10(calibration)
 calibrationAchievedFDR(calibration)
 head(calibrationCurve(calibration), 3)
 

@@ -59,13 +59,10 @@ deliberately shallow third sample.
 
 ``` r
 peakFiles <- system.file("extdata",
-    c(
-        "rep1.narrowPeak",
-        "rep2.narrowPeak",
-        "rep3.narrowPeak"
-    ),
-    package = "consensusRegions"
-)
+                         c("rep1.narrowPeak",
+                           "rep2.narrowPeak",
+                           "rep3.narrowPeak"),
+                         package = "consensusRegions")
 
 peaks <- readPeakSets(peakFiles, sampleNames = c("rep1", "rep2", "rep3"))
 peaks
@@ -187,16 +184,17 @@ in the same way as `loadRegions()` in
 the same author:
 
 ``` r
-withChr <- GenomicRanges::GRanges(
-    "chr1", IRanges::IRanges(start = c(1000, 20000), width = 500)
-)
-withoutChr <- GenomicRanges::GRanges(
-    "1", IRanges::IRanges(start = c(1100, 20100), width = 500)
-)
+withChr <- GenomicRanges::GRanges("chr1",
+                                  IRanges::IRanges(start = c(1000, 20000),
+                                                   width = 500))
+
+withoutChr <- GenomicRanges::GRanges("1",
+                                     IRanges::IRanges(start = c(1100, 20100),
+                                                      width = 500))
 
 mixed <- readPeakSets(list(a = withChr, b = withoutChr),
-    seqlevelsStyle = "UCSC"
-)
+                      seqlevelsStyle = "UCSC")
+
 GenomeInfoDb::seqlevels(mixed[["b"]])
 > [1] "chr1"
 ```
@@ -229,7 +227,7 @@ result
 >   replicates      : 3 ( rep1, rep2, rep3 )
 >   score type      : log10pvalue 
 >   combination     : stouffer 
->   combined cut    : 1e-08 
+>   combined cut    : 1e-08 ( -log10 8 )
 >   weights         : rep1=1, rep2=1, rep3=1 
 >   consensus       : 292 regions
 >   width (median)  : 786.5 bp
@@ -301,11 +299,11 @@ directly:
 
 ``` r
 
-weights <- computeReplicateWeights(
-    peaks,
-    method = "frip",
-    bamFiles = c("rep1.bam", "rep2.bam", "rep3.bam")
-)
+weights <- computeReplicateWeights(peaks,
+                                   method = "frip",
+                                   bamFiles = c("rep1.bam",
+                                                "rep2.bam",
+                                                "rep3.bam"))
 ```
 
 More often the alignments are long gone and only the numbers survive in
@@ -313,10 +311,9 @@ an old QC report. Pass them in:
 
 ``` r
 weights <- computeReplicateWeights(peaks,
-    method = "frip",
-    frip = c(0.21, 0.19, 0.06),
-    verbose = FALSE
-)
+                                   method = "frip",
+                                   frip = c(0.21, 0.19, 0.06),
+                                   verbose = FALSE)
 weights
 >      rep1      rep2      rep3 
 > 1.3695652 1.2391304 0.3913043 
@@ -334,9 +331,8 @@ be scored by how well it agrees with the others:
 
 ``` r
 computeReplicateWeights(peaks,
-    method = "intrinsic",
-    verbose = FALSE
-)
+                        method = "intrinsic",
+                        verbose = FALSE)
 >      rep1      rep2      rep3 
 > 0.9925346 1.0069021 1.0005633 
 > attr(,"metrics")
@@ -357,10 +353,9 @@ method. Fisher and the rank product ignore them.
 
 ``` r
 weighted <- buildConsensus(peaks,
-    weights = weights,
-    combinationMethod = "stouffer",
-    verbose = FALSE
-)
+                           weights = weights,
+                           combinationMethod = "stouffer",
+                           verbose = FALSE)
 consensusStats(weighted)
 > DataFrame with 3 rows and 9 columns
 >     replicate   nTested nStringent     nWeak nConfirmed  nRescued
@@ -456,9 +451,8 @@ checks for this and refuses rather than handing back an empty result:
 
 ``` r
 buildConsensus(peaks,
-    combinationMethod = "rankProduct",
-    verbose = FALSE
-)
+               combinationMethod = "rankProduct",
+               verbose = FALSE)
 >  [1m [33mError [39m in `buildConsensus()`: [22m
 >  [33m! [39m the rank product cannot reach a combined p-value of 1e-08 with these peak sets: the smallest attainable is 7.07e-05, because the statistic is bounded by the number of peaks per replicate. Lower 'combinedThreshold', or let calibrateThreshold() choose one
 ```
@@ -468,10 +462,9 @@ one:
 
 ``` r
 ranked <- buildConsensus(peaks,
-    combinationMethod = "rankProduct",
-    combinedThreshold = 0.05,
-    verbose = FALSE
-)
+                         combinationMethod = "rankProduct",
+                         combinedThreshold = 0.05,
+                         verbose = FALSE)
 length(ranked)
 > [1] 0
 ```
@@ -486,11 +479,10 @@ one MSPC uses and the peaks reappear:
 
 ``` r
 relaxed <- buildConsensus(peaks,
-    combinationMethod = "rankProduct",
-    combinedThreshold = 0.05,
-    adjustmentFamily = "confirmed",
-    verbose = FALSE
-)
+                          combinationMethod = "rankProduct",
+                          combinedThreshold = 0.05,
+                          adjustmentFamily = "confirmed",
+                          verbose = FALSE)
 length(relaxed)
 > [1] 38
 ```
@@ -513,16 +505,12 @@ which is how the requirement is usually spoken about, and it matches
 MSPC’s `-c`. Give one or the other, never both.
 
 ``` r
-c(
-    byTotal = length(buildConsensus(peaks,
-        minReplicates = 3,
-        verbose = FALSE
-    )),
-    bySupport = length(buildConsensus(peaks,
-        minSupport = 2,
-        verbose = FALSE
-    ))
-)
+c(byTotal = length(buildConsensus(peaks,
+                                  minReplicates = 3,
+                                  verbose = FALSE)),
+  bySupport = length(buildConsensus(peaks,
+                                    minSupport = 2,
+                                    verbose = FALSE)))
 >   byTotal bySupport 
 >       292       292
 ```
@@ -532,9 +520,8 @@ the requirement can be written the way it is usually described:
 
 ``` r
 length(buildConsensus(peaks,
-    minReplicates = "60%",
-    verbose = FALSE
-))
+                      minReplicates = "60%",
+                      verbose = FALSE))
 > [1] 292
 ```
 
@@ -572,9 +559,8 @@ corrects across every peak that entered the analysis.
 tested <- buildConsensus(peaks, verbose = FALSE)
 
 mspcStyle <- buildConsensus(peaks,
-    adjustmentFamily = "confirmed",
-    verbose = FALSE
-)
+                            adjustmentFamily = "confirmed",
+                            verbose = FALSE)
 
 c(tested = length(tested), confirmed = length(mspcStyle))
 >    tested confirmed 
@@ -613,11 +599,10 @@ null peaks falls to a chosen fraction of the observed count.
 
 ``` r
 calibration <- calibrateThreshold(peaks,
-    nPermutations = 10,
-    targetFDR = 0.05,
-    seed = 42,
-    verbose = FALSE
-)
+                                  nPermutations = 10,
+                                  targetFDR = 0.05,
+                                  seed = 42,
+                                  verbose = FALSE)
 
 calibration
 > ThresholdCalibration
@@ -635,6 +620,8 @@ up to version 0.99.2:
 ``` r
 calibrationThreshold(calibration)
 > [1] 4.242908e-11
+calibrationThresholdNegLog10(calibration)
+> [1] 10.37234
 calibrationAchievedFDR(calibration)
 > [1] 0.03894831
 head(calibrationCurve(calibration), 3)
@@ -643,6 +630,14 @@ head(calibrationCurve(calibration), 3)
 > 2 10.52061      1014     39.36364 0.03882015
 > 3 10.88139      1011     37.54545 0.03713695
 ```
+
+With deeply sequenced data the calibrated cut can go beyond -log10 p =
+308, past the smallest number R can store, and
+[`calibrationThreshold()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/ThresholdCalibration-accessors.md)
+then returns 0. The value on the -log10 scale is always exact, and it is
+the one
+[`buildConsensus()`](https://sebastian-gregoricchio.github.io/consensusRegions/reference/buildConsensus.md)
+applies.
 
 ``` r
 
@@ -658,9 +653,8 @@ calibration:
 
 ``` r
 calibrated <- buildConsensus(peaks,
-    calibration = calibration,
-    verbose = FALSE
-)
+                             calibration = calibration,
+                             verbose = FALSE)
 length(calibrated)
 > [1] 292
 ```
@@ -681,9 +675,9 @@ most of an afternoon in series:
 
 ``` r
 calibration <- calibrateThreshold(peaks,
-    nPermutations = 5, BPPARAM = 1,
-    seed = 42
-)
+                                  nPermutations = 5,
+                                  BPPARAM = 1,
+                                  seed = 42)
 
 calibrationSeed(calibration)
 > [1] 42
@@ -701,11 +695,9 @@ with the backend, as its `RNGseed`; `seed` is ignored in that case, with
 a warning, rather than silently overriding what the object carries:
 
 ``` r
-calibration <- calibrateThreshold(
-    peaks,
-    nPermutations = 5,
-    BPPARAM = BiocParallel::SerialParam(RNGseed = 42)
-)
+calibration <- calibrateThreshold(peaks,
+                                  nPermutations = 5,
+                                  BPPARAM = BiocParallel::SerialParam(RNGseed = 42))
 
 calibration$seedSource
 > [1] "BPPARAM"
@@ -730,12 +722,10 @@ weights that is the familiar k-of-n rule.
 
 ``` r
 minimalFile <- system.file("extdata", "rep1_minimal.bed",
-    package = "consensusRegions"
-)
+                           package = "consensusRegions")
 
 minimal <- readPeakSets(rep(minimalFile, 3),
-    sampleNames = c("a", "b", "c")
-)
+                        sampleNames = c("a", "b", "c"))
 
 minimalResult <- buildConsensus(minimal, verbose = FALSE)
 analysisParameters(minimalResult)$presenceOnly
@@ -761,9 +751,8 @@ repeating, which is the approach the ATAC-seq peak atlases use.
 
 ``` r
 seeded <- buildConsensus(peaks,
-    mergeMethod = "iterative",
-    verbose = FALSE
-)
+                         mergeMethod = "iterative",
+                         verbose = FALSE)
 
 summary(GenomicRanges::width(consensusRanges(result)))
 >    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -817,7 +806,7 @@ se <- asSummarizedExperiment(result)
 se
 > class: RangedSummarizedExperiment 
 > dim: 292 3 
-> metadata(18): scoreType combinationMethod ... maxConsensusWidth
+> metadata(19): scoreType combinationMethod ... maxConsensusWidth
 >   presenceOnly
 > assays(2): negLog10P detected
 > rownames: NULL
@@ -849,15 +838,13 @@ Any `GRanges` will do. A real blacklist comes from ENCODE; this one is
 made by hand, over the two chromosomes the example data uses:
 
 ``` r
-blacklist <- GenomicRanges::GRanges(
-    seqnames = c("chr1", "chr2"),
-    ranges = IRanges::IRanges(start = c(1e5, 2e6), width = 5e5)
-)
+blacklist <- GenomicRanges::GRanges(seqnames = c("chr1", "chr2"),
+                                    ranges = IRanges::IRanges(start = c(1e5, 2e6),
+                                                              width = 5e5))
 
-filtered <- buildConsensus(peaks,
-    excludeRegions = blacklist,
-    verbose = FALSE
-)
+filtered <- buildConsensus(peakList = peaks,
+                           excludeRegions = blacklist,
+                           verbose = FALSE)
 
 length(consensusRanges(result))
 > [1] 292
@@ -888,11 +875,10 @@ chains them: read, weight, optionally calibrate, build, optionally
 recentre, optionally write out.
 
 ``` r
-result <- runConsensus(peakFiles,
-    sampleNames = c("rep1", "rep2", "rep3"),
-    minReplicates = 2,
-    verbose = FALSE
-)
+result <- runConsensus(peaks = peakFiles,
+                       sampleNames = c("rep1", "rep2", "rep3"),
+                       minReplicates = 2,
+                       verbose = FALSE)
 length(result)
 > [1] 292
 ```
@@ -905,18 +891,17 @@ all work here too:
 ``` r
 
 result <- runConsensus(peakFiles,
-    sampleNames = c("rep1", "rep2", "rep3"),
-    weightMethod = "frip",
-    bamFiles = c("rep1.bam", "rep2.bam", "rep3.bam"),
-    calibrate = TRUE,
-    nPermutations = 50,
-    combinationMethod = "stouffer",
-    minReplicates = "75%",
-    recentre = TRUE, width = 400,
-    excludeRegions = blacklist,
-    outputFile = "consensus.bed",
-    BPPARAM = 8
-)
+                       sampleNames = c("rep1", "rep2", "rep3"),
+                       weightMethod = "frip",
+                       bamFiles = c("rep1.bam", "rep2.bam", "rep3.bam"),
+                       calibrate = TRUE,
+                       nPermutations = 50,
+                       combinationMethod = "stouffer",
+                       minReplicates = "75%",
+                       recentre = TRUE, width = 400,
+                       excludeRegions = blacklist,
+                       outputFile = "consensus.bed",
+                       BPPARAM = 8)
 ```
 
 Use the individual functions when a step needs looking at before the
@@ -954,27 +939,27 @@ rather than blind trust, and the wrapper gives you no chance to take it.
     > [8] base     
     > 
     > other attached packages:
-    > [1] consensusRegions_0.99.3 GenomicRanges_1.64.0    Seqinfo_1.2.0          
-    > [4] IRanges_2.46.0          S4Vectors_0.50.3        BiocGenerics_0.58.1    
-    > [7] generics_0.1.4          BiocStyle_2.40.0       
+    > [1] consensusRegions_1.1.1 GenomicRanges_1.66.0   Seqinfo_1.2.0         
+    > [4] IRanges_2.48.0         S4Vectors_0.52.0       BiocGenerics_0.60.0   
+    > [7] generics_0.1.4         BiocStyle_2.40.0      
     > 
     > loaded via a namespace (and not attached):
-    >  [1] SummarizedExperiment_1.42.0 gtable_0.3.6               
-    >  [3] rjson_0.2.23                xfun_0.61                  
-    >  [5] bslib_0.12.0                ggplot2_4.0.3              
+    >  [1] SummarizedExperiment_1.44.0 gtable_0.3.6               
+    >  [3] rjson_0.2.23                xfun_0.63                  
+    >  [5] bslib_0.12.0                ggplot2_4.0.4              
     >  [7] htmlwidgets_1.6.4           Biobase_2.72.0             
     >  [9] lattice_0.23-1              vctrs_0.7.3                
     > [11] tools_4.6.1                 bitops_1.1-0               
     > [13] curl_8.0.0                  parallel_4.6.1             
     > [15] tibble_3.3.1                pkgconfig_2.0.3            
     > [17] Matrix_1.7-6                RColorBrewer_1.1-3         
-    > [19] cigarillo_1.2.1             S7_0.2.2                   
+    > [19] cigarillo_1.2.1             S7_1.0.0                   
     > [21] desc_1.4.3                  lifecycle_1.0.5            
     > [23] farver_2.1.2                compiler_4.6.1             
     > [25] Rsamtools_2.28.0            textshaping_1.0.5          
     > [27] Biostrings_2.80.2           codetools_0.2-20           
     > [29] GenomeInfoDb_1.48.0         htmltools_0.5.9            
-    > [31] sass_0.4.10                 RCurl_1.98-1.20            
+    > [31] sass_0.5.0                  RCurl_1.98-1.20            
     > [33] yaml_2.3.12                 tidyr_1.3.2                
     > [35] pkgdown_2.2.1               pillar_1.11.1              
     > [37] crayon_1.5.3                jquerylib_0.1.4            

@@ -155,7 +155,7 @@ result
 #>   replicates      : 3 ( r1, r2, r3 )
 #>   score type      : log10pvalue 
 #>   combination     : stouffer 
-#>   combined cut    : 1e-08 
+#>   combined cut    : 1e-08 ( -log10 8 )
 #>   weights         : r1=1, r2=1, r3=1 
 #>   consensus       : 292 regions
 #>   width (median)  : 786.5 bp
@@ -179,7 +179,7 @@ calibrated
 #>   replicates      : 3 ( r1, r2, r3 )
 #>   score type      : log10pvalue 
 #>   combination     : stouffer 
-#>   combined cut    : 1.294522e-09 
+#>   combined cut    : 1.29e-09 ( -log10 8.888 )
 #>   weights         : r1=1.37, r2=1.239, r3=0.391 
 #>   consensus       : 292 regions
 #>   width (median)  : 786.5 bp

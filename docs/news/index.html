@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">consensusRegions</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,22 @@
       <small>Source: <a href="https://github.com/sebastian-gregoricchio/consensusRegions/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.1" id="consensusregions-111">consensusRegions 1.1.1<a class="anchor" aria-label="anchor" href="#consensusregions-111"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-1-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-1"></a></h3>
+<ul><li>
+<code><a href="../reference/calibrateThreshold.html">calibrateThreshold()</a></code> stopped with “‘threshold’ must be a p-value in (0, 1]” on deeply sequenced data. Past about 308 on the -log10 scale the calibrated p-value rounds to 0 in double precision, which the validity check refused. The cut now stays on the -log10 scale from <code><a href="../reference/calibrateThreshold.html">calibrateThreshold()</a></code> to <code><a href="../reference/buildConsensus.html">buildConsensus()</a></code> and is applied exactly. In that case <code><a href="../reference/ThresholdCalibration-accessors.html">calibrationThreshold()</a></code> returns 0 and <code><a href="../reference/ThresholdCalibration-accessors.html">calibrationThresholdNegLog10()</a></code> holds the value.</li>
+<li>
+<code><a href="../reference/buildConsensus.html">buildConsensus()</a></code> refuses a <code>combinedThreshold</code> outside (0, 1]. A value of 0 used to return an empty consensus without a word.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-1-1-1">Changes<a class="anchor" aria-label="anchor" href="#changes-1-1-1"></a></h3>
+<ul><li>
+<code><a href="../reference/ConsensusRegions-accessors.html">analysisParameters()</a></code> also holds <code>combinedThresholdNegLog10</code>, and <code>show()</code> prints the combined cut on both scales.</li>
+<li>The vignette shows <code><a href="../reference/ThresholdCalibration-accessors.html">calibrationThresholdNegLog10()</a></code> and explains why the threshold can read 0.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.99.3" id="consensusregions-0993">consensusRegions 0.99.3<a class="anchor" aria-label="anchor" href="#consensusregions-0993"></a></h2>
 <div class="section level3">

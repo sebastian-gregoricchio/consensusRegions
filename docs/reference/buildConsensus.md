@@ -140,7 +140,8 @@ buildConsensus(
 - mergeMethod:
 
   \`"reduce"\` merges anything that touches; \`"iterative"\` seeds on
-  the most significant peak and removes what it overlaps, then repeats.
+  the most significant peak and removes what it overlaps, then repeats,
+  which is the iterative removal procedure of Corces and colleagues.
   Default: `"reduce"`.
 
 - maxConsensusWidth:
@@ -186,6 +187,11 @@ When the peak sets carry no usable statistic the combination is skipped
 and a weighted presence rule is applied instead: a peak is kept when the
 weights of the replicates supporting it sum to at least \`minSupport\`.
 With equal weights this is the familiar k-of-n rule.
+
+## References
+
+Corces M.R. \*et al.\* (2018). The chromatin accessibility landscape of
+primary human cancers. \*Science\* 362(6413):eaav1898.
 
 ## Author
 
